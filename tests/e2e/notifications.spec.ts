@@ -10,7 +10,7 @@ test('알림 설정과 미리보기, 납부 한 번에 체크, 선납, 학원 �
   // 11-06: 11월분이 이틀 지남 → 미납 알림이 오늘부터 매일 (12월분은 12-05부터)
   await page.clock.setFixedTime(new Date('2026-11-06T09:00:00+09:00'))
   await page.goto('/#/settings')
-  await expect(page.getByRole('link', { name: /알림/ })).toContainText('3개 켜짐')
+  await expect(page.getByRole('link', { name: /알림/ })).toContainText('4개 켜짐')
   await page.getByRole('link', { name: /알림/ }).click()
   await expect(page.getByRole('heading', { name: '알림', exact: true })).toBeVisible()
   const items = page.locator('.schedule-item')

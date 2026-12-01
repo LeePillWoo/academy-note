@@ -6,7 +6,7 @@ import { buildPaymentViews, type FeeContext } from './paymentPlan'
 import { toMinutes, toTime } from './timetable'
 import type { Database, NotificationKind, NotificationRule } from './types'
 
-export const NOTIFICATION_KINDS: NotificationKind[] = ['paymentOverdue', 'paymentDue', 'makeupScheduled', 'makeupDeadline', 'lesson']
+export const NOTIFICATION_KINDS: NotificationKind[] = ['paymentOverdue', 'paymentDue', 'makeupScheduled', 'makeupDeadline', 'cancellation', 'lesson']
 
 export const NOTIFICATION_LABELS: Record<NotificationKind, { title: string; description: string }> = {
   paymentOverdue: {
@@ -16,6 +16,7 @@ export const NOTIFICATION_LABELS: Record<NotificationKind, { title: string; desc
   paymentDue: { title: '학원비 납부일', description: '납부 예정일이 다가오면 미리 알립니다.' },
   makeupScheduled: { title: '보강 예정', description: '날짜를 잡은 보강이 다가오면 알립니다.' },
   makeupDeadline: { title: '보강 마감', description: '아직 날짜를 안 잡은 보강의 기한이 다가오면 알립니다.' },
+  cancellation: { title: '휴강', description: '학원 휴강(5주차 휴강 포함)을 전날과 당일에 알립니다. 출석으로 바꾸면 멈춥니다.' },
   lesson: { title: '수업 시작 (등원)', description: '수업 시작 전에 알립니다. 기본은 꺼져 있습니다.' },
 }
 
@@ -31,6 +32,15 @@ export function defaultRule(kind: NotificationKind): NotificationRule {
       return { ...base, enabled: true, timings: [{ id: 'default', before: 1, time: '20:00' }] }
     case 'makeupDeadline':
       return { ...base, enabled: true, timings: [{ id: 'default', before: 3, time: '09:00' }] }
+    case 'cancellation':
+      return {
+        ...base,
+        enabled: true,
+        timings: [
+          { id: 'default', before: 1, time: '20:00' },
+          { id: 'same-day', before: 0, time: '08:00' },
+        ],
+      }
     case 'lesson':
       return { ...base, enabled: false, timings: [{ id: 'default', before: 60, time: '00:00' }] }
   }
@@ -162,6 +172,39 @@ export function scheduledNotifications({ data, rules, from, days, feeContext }: 
           body: `${formatDate(makeup.missedOn)} 빠진 수업 · ${formatDate(makeup.deadline)}까지 보강 날짜를 잡으세요`,
           link: '/makeups',
           academyId: makeup.academyId,
+        })
+      }
+    }
+  }
+
+  // ── 휴강 (직접 기록한 휴강, 5주차 휴강) ──
+  // 지난 시각의 알림은 예약하지 않으므로, 당일 알림 시각이 지나서 기록한 휴강은 당일 알림이 없습니다.
+  if (rules.cancellation.enabled) {
+    const maxBefore = Math.max(0, ...rules.cancellation.timings.map((timing) => timing.before))
+    const cancelled = buildLessonViews(data.academies, data.lessons, from, addDays(to, maxBefore), feeContext.todayStr).filter(
+      (view) => view.status === 'cancelled' && view.planned,
+    )
+    for (const view of cancelled) {
+      // 아직 날짜를 안 잡은 보강이 있으면 함께 알립니다.
+      const makeup = view.record && data.makeups.find((item) => item.lessonId === view.record!.id)
+      const withMakeup = !!makeup && makeupState(makeup, feeContext.todayStr) === 'pending'
+      const fifthWeek = view.autoCancelled || view.record?.memo === '5주차 휴강'
+      for (const timing of rules.cancellation.timings) {
+        const date = addDays(view.date, -timing.before)
+        if (!inRange(date)) continue
+        const when = timing.before === 0 ? '오늘' : timing.before === 1 ? '내일' : `${timing.before}일 뒤`
+        result.push({
+          id: `cancel|${view.key}|${timing.id}`,
+          kind: 'cancellation',
+          date,
+          time: timing.time,
+          title: `${nameOf(view.academyId)} ${when} ${fifthWeek ? '5주차 휴강' : '휴강'}`,
+          body: [
+            `${formatDate(view.date)}${view.start ? ` ${view.start}~${view.end ?? ''}` : ''} 수업 없음`,
+            withMakeup ? '보강 날짜를 잡으세요' : '',
+          ].filter(Boolean).join(' · '),
+          link: `/calendar?date=${view.date}`,
+          academyId: view.academyId,
         })
       }
     }

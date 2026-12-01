@@ -102,3 +102,36 @@ describe('예정된 알림', () => {
     ])
   })
 })
+
+describe('휴강 알림', () => {
+  const lesson = (date: string, status: 'cancelled' | 'attended', memo = '') =>
+    ({ id: `l-${date}`, academyId: 'a1', date, status, memo, createdAt: '', updatedAt: '' }) as const
+  const cancellations = (data: Database, from: string, days: number, r = rules()) =>
+    schedule(data, from, days, r).filter((n) => n.kind === 'cancellation')
+
+  it('기본으로 켜짐: 휴강 전날 20시와 당일 8시, 날짜를 안 잡은 보강이 있으면 함께 알림', () => {
+    const makeup: Makeup = {
+      id: 'm1', academyId: 'a1', lessonId: 'l-2026-11-11', missedOn: '2026-11-11', reason: 'cancelled', deadline: '2026-11-25',
+      status: 'open', memo: '', createdAt: '', updatedAt: '',
+    }
+    const list = cancellations(db({ lessons: [lesson('2026-11-11', 'cancelled')], makeups: [makeup] }), '2026-11-08', 7)
+    expect(list.map((n) => [n.date, n.time, n.title])).toEqual([
+      ['2026-11-10', '20:00', '수학학원 내일 휴강'],
+      ['2026-11-11', '08:00', '수학학원 오늘 휴강'],
+    ])
+    expect(list[0].body).toBe('11월 11일 (수) 17:00~18:00 수업 없음 · 보강 날짜를 잡으세요')
+    expect(list[0].link).toBe('/calendar?date=2026-11-11')
+  })
+
+  it('5주차 휴강도 같은 시각에, 출석으로 바꾸거나 알림을 끄면 없음', () => {
+    // 11월 30일은 5번째 월요일
+    const fifth = { ...academy, fifthWeekOff: { since: '2026-11-01', makeup: false } }
+    const list = cancellations(db({ academies: [fifth] }), '2026-11-28', 5)
+    expect(list.map((n) => [n.date, n.time, n.title, n.body])).toEqual([
+      ['2026-11-29', '20:00', '수학학원 내일 5주차 휴강', '11월 30일 (월) 17:00~18:00 수업 없음'],
+      ['2026-11-30', '08:00', '수학학원 오늘 5주차 휴강', '11월 30일 (월) 17:00~18:00 수업 없음'],
+    ])
+    expect(cancellations(db({ academies: [fifth], lessons: [lesson('2026-11-30', 'attended')] }), '2026-11-28', 5)).toEqual([])
+    expect(cancellations(db({ academies: [fifth] }), '2026-11-28', 5, rules({ cancellation: { enabled: false } }))).toEqual([])
+  })
+})

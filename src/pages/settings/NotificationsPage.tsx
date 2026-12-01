@@ -22,6 +22,7 @@ const KIND_SHORT: Record<NotificationKind, string> = {
   paymentDue: '납부일',
   makeupScheduled: '보강',
   makeupDeadline: '마감',
+  cancellation: '휴강',
   lesson: '수업',
 }
 

@@ -2127,6 +2127,11 @@ details > summary.summary {
   background: #f3e8ff;
 }
 
+.kind-cancellation {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
 .kind-lesson {
   color: var(--color-primary);
   background: var(--color-primary-soft);

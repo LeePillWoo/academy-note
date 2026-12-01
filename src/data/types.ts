@@ -212,7 +212,7 @@ export interface Payment extends BaseRecord {
  * - makeupDeadline: 날짜를 안 잡은 보강의 기한이 다가옴
  * - lesson: 수업 시작 전 (등원). 기본은 꺼짐
  */
-export type NotificationKind = 'paymentOverdue' | 'paymentDue' | 'makeupScheduled' | 'makeupDeadline' | 'lesson'
+export type NotificationKind = 'paymentOverdue' | 'paymentDue' | 'makeupScheduled' | 'makeupDeadline' | 'cancellation' | 'lesson'
 
 export interface NotificationTiming {
   id: string
