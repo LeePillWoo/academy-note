@@ -11,7 +11,7 @@ test('출석 상태: 고른 단추를 한 번 더 누르면 취소, 저장하면
   const sheet = page.getByRole('dialog', { name: '수업 기록' })
   const row = page.locator('.day-panel .list-button').first()
 
-  // 내일(예정) 수업을 결석으로 잘못 눌렀다가 다시 눌러 취소 → 저장할 것이 없어 저장 단추가 꺼짐
+  // 내일(예정) 수업을 결석으로 잘못 눌렀다가 다시 눌러 취소 → 아무것도 안 고른 채 저장하면 그대로 예정
   await page.goto('/#/calendar?date=2026-11-05')
   await row.click()
   const absent = sheet.getByRole('radio', { name: '결석' })
@@ -19,8 +19,11 @@ test('출석 상태: 고른 단추를 한 번 더 누르면 취소, 저장하면
   await expect(sheet.getByText('저장하면 보강 항목이 생깁니다.', { exact: false })).toBeVisible()
   await sheet.locator('.segment', { hasText: '결석' }).click()
   await expect(absent).not.toBeChecked()
-  await expect(sheet.getByText('고른 것을 한 번 더 누르면 취소됩니다.', { exact: false })).toBeVisible()
-  await expect(sheet.getByRole('button', { name: '저장' })).toBeDisabled()
+  await expect(sheet.getByText('아무것도 고르지 않으면 평소처럼 수업(예정)입니다.', { exact: false })).toBeVisible()
+  await sheet.getByRole('button', { name: '저장' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(row).toContainText('예정')
+  await row.click()
 
   // 휴강으로 저장 → 다시 열어 휴강을 한 번 더 눌러 취소하고 저장 → 예정으로 돌아가고 보강도 없어짐
   await sheet.getByRole('radio', { name: '휴강' }).check()

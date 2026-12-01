@@ -44,6 +44,8 @@ export interface AcademyDraft {
   fifthWeekMakeup: boolean
   /** 이미 켜 둔 학원의 적용 시작일. 새로 켜면 저장할 때 이번 달 1일로 정합니다. */
   fifthWeekSince?: DateStr
+  /** 수업 기록 창에서 5주차 휴강을 풀어 둔 날 (설정 화면에서는 고치지 않고 그대로 둠) */
+  fifthWeekExceptions?: DateStr[]
 }
 
 export interface AcademyInfo {
@@ -132,6 +134,7 @@ export function draftFromAcademy(academy: Academy): AcademyDraft {
     fifthWeekOff: !!academy.fifthWeekOff,
     fifthWeekMakeup: academy.fifthWeekOff?.makeup ?? false,
     fifthWeekSince: academy.fifthWeekOff?.since,
+    fifthWeekExceptions: academy.fifthWeekOff?.exceptions,
   }
 }
 
@@ -221,7 +224,11 @@ export function validateDraft(draft: AcademyDraft): { errors: DraftErrors; input
       makeupRule: draft.makeupRule,
       // 켠 달부터 적용합니다. 이미 켜 둔 학원은 처음 켠 달을 그대로 둡니다.
       fifthWeekOff: draft.fifthWeekOff
-        ? { since: draft.fifthWeekSince ?? startOfMonth(today()), makeup: draft.fifthWeekMakeup }
+        ? {
+            since: draft.fifthWeekSince ?? startOfMonth(today()),
+            makeup: draft.fifthWeekMakeup,
+            ...(draft.fifthWeekExceptions?.length ? { exceptions: draft.fifthWeekExceptions } : {}),
+          }
         : undefined,
     },
   }

@@ -74,6 +74,17 @@ describe('5주차 휴강 (수업 목록)', () => {
     expect(view).toMatchObject({ status: 'cancelled', assumed: false, autoCancelled: true })
   })
 
+  it('휴강하지 않기로 한 날(exceptions)은 평소처럼 수업, 자동 기록·보강도 지움', () => {
+    const rule = { since: '2026-12-01', makeup: true }
+    const [view] = buildLessonViews([academy({ ...rule, exceptions: ['2026-12-31'] })], [], '2026-12-31', '2026-12-31', '2026-12-01')
+    expect(view).toMatchObject({ status: 'planned', autoCancelled: false })
+    const on = db([academy(rule)])
+    const created = applyChanges(on, fifthWeekChanges(on, '2026-12-01', 'now'))
+    const excepted = { ...created, academies: [academy({ ...rule, exceptions: ['2026-12-31'] })] }
+    const changes = fifthWeekChanges(excepted, '2026-12-01', 'now')
+    expect(changes.map((change) => change.type === 'remove' && change.collection)).toEqual(['lessons', 'makeups'])
+  })
+
   it('실제로 수업해서 출석으로 기록하면 출석', () => {
     const [view] = buildLessonViews([academy(DECEMBER)], [record('2026-12-29', 'attended')], '2026-12-29', '2026-12-29', '2027-01-05')
     expect(view).toMatchObject({ status: 'attended', autoCancelled: false })

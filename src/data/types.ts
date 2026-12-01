@@ -127,6 +127,8 @@ export interface FifthWeekOff {
   since: DateStr
   /** 5주차 휴강도 보강 (보강 기한과 횟수는 학원 보강 규칙을 따름) */
   makeup: boolean
+  /** 선생님과 합의해 휴강하지 않기로 한 날. 이날은 평소처럼 수업(예정)입니다. */
+  exceptions?: DateStr[]
 }
 
 // ===== 수업 기록 =====

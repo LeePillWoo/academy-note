@@ -107,5 +107,5 @@ export function defaultMakeupRule(): MakeupRule {
 /** 이날이 이 학원의 5주차 휴강일인지. 같은 요일의 5번째 날은 늘 29~31일입니다. */
 export function isFifthWeekOff(academy: Pick<Academy, 'fifthWeekOff'>, date: DateStr): boolean {
   const rule = academy.fifthWeekOff
-  return !!rule && date >= rule.since && dateParts(date).day >= 29
+  return !!rule && date >= rule.since && dateParts(date).day >= 29 && !rule.exceptions?.includes(date)
 }
