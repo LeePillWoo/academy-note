@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ChevronRightIcon } from '../../components/icons'
 import PageHeader from '../../components/PageHeader'
+import UpdateCheck from '../../components/UpdateCheck'
 import { useAcademies } from '../../data/academies'
 import { useChildren } from '../../data/children'
 import { formatFamilyCode, getFamilyState } from '../../data/cloud/family'
@@ -39,7 +40,8 @@ export default function SettingsPage() {
           </li>
         ))}
       </ul>
-      <p className="muted hint">앱 버전 1.3.0 · 기록은 이 폰에 저장됩니다. 폰을 바꾸기 전에 백업을 내보내 두세요.</p>
+      <UpdateCheck />
+      <p className="muted hint">기록은 이 폰에 저장됩니다. 폰을 바꾸기 전에 백업을 내보내 두세요.</p>
     </section>
   )
 }

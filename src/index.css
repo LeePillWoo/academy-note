@@ -3707,3 +3707,31 @@ code {
     color: #444444;
   }
 }
+
+/* ===== 설정: 앱 버전과 업데이트 ===== */
+.update-card {
+  margin-top: 1rem;
+}
+
+.update-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.update-new {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.update-notes {
+  max-height: 12rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  white-space: pre-wrap;
+}
