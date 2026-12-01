@@ -64,10 +64,15 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
   // 저장하면 보강이 어떻게 되는지 미리 알려줍니다.
   const linkedMakeup = view.record ? makeups.find((makeup) => makeup.lessonId === view.record!.id) : undefined
   const willQualify = status !== null && qualifiesForMakeupOn(academy, view.date, status)
+  // 선택을 취소하고 저장하면 기록을 지워 처음 상태로 돌아갑니다.
+  const fifthWeek = isFifthWeekOff(academy, view.date)
+  const resetLabel = fifthWeek ? '5주차 휴강' : view.date < today() ? '출석(자동)' : '예정'
+  // 5주차 휴강 보강은 처음 상태로 돌아가도 다시 생기므로 지워진다고 알리지 않습니다.
+  const resetKeepsMakeup = status === null && fifthWeek && !!academy.fifthWeekOff?.makeup
   let makeupNote = ''
   if (willQualify && !linkedMakeup) {
     makeupNote = `저장하면 보강 항목이 생깁니다. (기한: ${describeDeadline(makeupDeadline(academy.makeupRule, view.date), today())})`
-  } else if (!willQualify && linkedMakeup) {
+  } else if (!willQualify && linkedMakeup && !resetKeepsMakeup) {
     makeupNote = linkedMakeup.status === 'done'
       ? '저장하면 이 수업의 보강과 보강 출석 기록이 지워집니다.'
       : '저장하면 이 수업의 보강이 지워집니다.'
@@ -99,8 +104,13 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
       </div>
 
       <Segmented<EditableStatus> label="출석 상태" name="lesson-status" value={status} onChange={setStatus}
-        options={STATUS_OPTIONS} />
+        onDeselect={() => setStatus(null)} options={STATUS_OPTIONS} />
       {view.assumed && <p className="muted">기록하지 않은 지난 수업은 출석으로 봅니다.</p>}
+      {status === null && (view.record ? (
+        <p className="note">선택을 취소했습니다. 저장하면 기록을 지우고 처음 상태({resetLabel})로 돌아갑니다.</p>
+      ) : (
+        <p className="muted">출석, 결석, 휴강 중 하나를 고르세요. 고른 것을 한 번 더 누르면 취소됩니다.</p>
+      ))}
       {isFifthWeekOff(academy, view.date) && (
         <p className="muted">5주차 휴강일입니다. 실제로 수업했으면 출석으로 바꿔 저장하세요.</p>
       )}
@@ -118,8 +128,12 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
         <button type="button" className="btn btn-secondary" onClick={onDone} disabled={busy}>
           취소
         </button>
-        <button type="button" className="btn btn-primary" disabled={!status || busy}
-          onClick={() => status && run(() => recordLesson(view, status, memo.trim()))}>
+        <button type="button" className="btn btn-primary" disabled={busy || (!status && !view.record)}
+          onClick={() =>
+            status
+              ? run(() => recordLesson(view, status, memo.trim()))
+              : view.record && run(() => clearLesson(view.record!.id))
+          }>
           저장
         </button>
       </div>

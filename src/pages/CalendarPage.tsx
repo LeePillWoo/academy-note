@@ -16,6 +16,7 @@ import { useLessons } from '../data/lessons'
 import { useMakeups } from '../data/makeups'
 import { useSelectedChild } from '../data/SelectedChild'
 import type { Makeup } from '../data/types'
+import { dayColorClass, holidayName } from '../utils/holidays'
 import {
   addDays,
   addMonths,
@@ -204,9 +205,11 @@ export default function CalendarPage() {
   }
 
   function dayTitle(date: DateStr) {
+    const holiday = holidayName(date)
     return (
       <>
         {formatDate(date)}
+        {holiday && <span className="day-title-holiday">· {holiday}</span>}
         {date === todayStr && <span className="badge status-today">오늘</span>}
       </>
     )
@@ -332,7 +335,7 @@ export default function CalendarPage() {
           </div>
 
           <div className="day-panel">
-            <h2 className="day-title">{dayTitle(selected)}</h2>
+            <h2 className={holidayName(selected) ? 'day-title is-holiday' : 'day-title'}>{dayTitle(selected)}</h2>
             {renderDaySchedule(selected)}
             <p className="muted">수업을 눌러 출석, 결석, 휴강을 기록하세요. 기록하지 않은 지난 수업은 출석으로 봅니다.</p>
           </div>
@@ -345,7 +348,7 @@ export default function CalendarPage() {
           <div className="week-list">
             {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((date) => (
               <div key={date} className={date === selected ? 'week-day is-selected' : 'week-day'}>
-                <h2 className={`day-title wd-${weekdayOf(date)}`}>{dayTitle(date)}</h2>
+                <h2 className={`day-title ${dayColorClass(date)}`}>{dayTitle(date)}</h2>
                 {renderDaySchedule(date, '수업 없음')}
               </div>
             ))}
@@ -357,7 +360,7 @@ export default function CalendarPage() {
         <div className="narrow day-mode">
           <div className="card calendar-card">{navigation}</div>
           <div className="day-panel">
-            <h2 className="day-title">{dayTitle(selected)}</h2>
+            <h2 className={holidayName(selected) ? 'day-title is-holiday' : 'day-title'}>{dayTitle(selected)}</h2>
             {renderDaySchedule(selected)}
             <p className="muted">수업을 눌러 출석, 결석, 휴강을 기록하세요. 기록하지 않은 지난 수업은 출석으로 봅니다.</p>
           </div>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { WEEKDAY_NAMES, dateParts, daysInMonth, formatDate, makeDate, today, weekdayOf, type DateStr } from '../utils/date'
+import { dayColorClass, holidayName } from '../utils/holidays'
 
 interface MonthGridProps {
   /** 보여줄 달의 아무 날짜 */
@@ -37,17 +38,20 @@ export default function MonthGrid({ month, selected, min, onSelect, renderDay, d
         {cells.map((date, index) => {
           if (date === null) return <div key={`blank-${index}`} className="day-blank" />
           const description = describeDay?.(date)
+          const holiday = holidayName(date)
           return (
             <button
               key={date}
               type="button"
-              className={`day wd-${weekdayOf(date)}${date === todayStr ? ' is-today' : ''}`}
+              className={`day ${dayColorClass(date)}${date === todayStr ? ' is-today' : ''}`}
               aria-pressed={date === selected}
-              aria-label={[formatDate(date, { withYear: true }), date === todayStr && '오늘', description].filter(Boolean).join(', ')}
+              aria-label={[formatDate(date, { withYear: true }), holiday, date === todayStr && '오늘', description].filter(Boolean).join(', ')}
               disabled={min !== undefined && date < min}
               onClick={() => onSelect(date)}
             >
               <span className="day-number">{dateParts(date).day}</span>
+              {/* 공휴일 이름은 칸이 넓은 달력 화면에서만 칸 안에 (폰 세로는 숫자만 빨갛게, 이름은 아래 날짜 제목에) */}
+              {holiday && renderDay && <span className="day-holiday" aria-hidden="true">{holiday}</span>}
               {renderDay?.(date)}
             </button>
           )
