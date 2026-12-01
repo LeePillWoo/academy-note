@@ -1,6 +1,6 @@
-import { WEEKDAY_NAMES, WEEKDAYS_FROM_MONDAY, type DateStr } from '../utils/date'
+import { dateParts, WEEKDAY_NAMES, WEEKDAYS_FROM_MONDAY, type DateStr } from '../utils/date'
 import { formatFee } from '../utils/money'
-import type { AbsenceCounting, FeePlan, MakeupRule, MakeupWindow, Period, TimeSlot } from './types'
+import type { AbsenceCounting, Academy, FeePlan, MakeupRule, MakeupWindow, Period, TimeSlot } from './types'
 
 /** date에 적용되는 기간 설정. date가 첫 기간보다 앞이면 첫 기간을 씁니다. */
 export function periodAt<T>(periods: Period<T>[], date: DateStr): T {
@@ -102,4 +102,10 @@ export function defaultMakeupRule(): MakeupRule {
     slots: [],
     monthlyLimit: null,
   }
+}
+
+/** 이날이 이 학원의 5주차 휴강일인지. 같은 요일의 5번째 날은 늘 29~31일입니다. */
+export function isFifthWeekOff(academy: Pick<Academy, 'fifthWeekOff'>, date: DateStr): boolean {
+  const rule = academy.fifthWeekOff
+  return !!rule && date >= rule.since && dateParts(date).day >= 29
 }

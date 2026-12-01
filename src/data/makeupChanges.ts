@@ -1,5 +1,5 @@
 import { newId } from './id'
-import { makeupDeadline, qualifiesForMakeup } from './makeupRules'
+import { makeupDeadline, qualifiesForMakeupOn } from './makeupRules'
 import type { Change, Database, Lesson, Makeup } from './types'
 
 /** 보강을 지울 때: 보강과, 완료했으면 그 보강 출석 기록까지 */
@@ -20,7 +20,7 @@ export function makeupSyncChanges(data: Database, lessonId: string, lesson: Less
   const existing = data.makeups.find((makeup) => makeup.lessonId === lessonId)
   const academy = data.academies.find((item) => item.id === (lesson?.academyId ?? existing?.academyId))
   const status = lesson?.status
-  const qualifies = !!(lesson && academy && status && qualifiesForMakeup(academy.makeupRule, status))
+  const qualifies = !!(lesson && academy && status && qualifiesForMakeupOn(academy, lesson.date, status))
 
   if (!qualifies || !lesson || !academy || (status !== 'absent' && status !== 'cancelled')) {
     return existing ? makeupRemovalChanges(existing) : []

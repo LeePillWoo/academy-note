@@ -114,6 +114,19 @@ export interface Academy extends BaseRecord {
   /** 수강료 자동납부 (자동이체·카드 자동결제). 납부일이 되면 자동으로 낸 것으로 표시하고 미납 알림을 보내지 않습니다. */
   autoPayment?: boolean
   makeupRule: MakeupRule
+  /** 5주차 휴강. 없으면 꺼짐(5주차도 수업) */
+  fifthWeekOff?: FifthWeekOff
+}
+
+/**
+ * 5주차 휴강: 그 달에 같은 요일이 5번 있으면 5번째 수업(29~31일, 주말 포함)을 자동으로 휴강으로 봅니다.
+ * 실제로 수업했으면 그날 출석으로 기록하면 됩니다.
+ */
+export interface FifthWeekOff {
+  /** 적용 시작일 (옵션을 켠 달의 1일). 이전 달은 그대로 수업입니다. */
+  since: DateStr
+  /** 5주차 휴강도 보강 (보강 기한과 횟수는 학원 보강 규칙을 따름) */
+  makeup: boolean
 }
 
 // ===== 수업 기록 =====

@@ -16,12 +16,14 @@ import BackupPage from './pages/settings/BackupPage'
 import FamilyPage from './pages/settings/FamilyPage'
 import NotificationsPage from './pages/settings/NotificationsPage'
 import SettingsPage from './pages/settings/SettingsPage'
+import FifthWeekSync from './components/FifthWeekSync'
 import NotificationSync from './components/NotificationSync'
 
 export default function App() {
   return (
     <>
     <NotificationSync />
+    <FifthWeekSync />
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />

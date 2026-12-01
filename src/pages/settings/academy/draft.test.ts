@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { startOfMonth, today } from '../../../utils/date'
 import { newAcademyDraft, validateDraft, type AcademyDraft } from './draft'
 
 function validDraft(): AcademyDraft {
@@ -57,5 +58,15 @@ describe('학원 입력 검사', () => {
     const { input } = validateDraft(draft)
     expect(input?.fees[0].value).toMatchObject({ type: 'sessions', usedAtStart: 7 })
     expect(input?.fees[1].value).toMatchObject({ type: 'sessions', usedAtStart: 3 })
+  })
+
+  it('5주차 휴강: 켜면 이번 달부터, 이미 켜 둔 학원은 처음 켠 달 그대로, 끄면 저장 안 함', () => {
+    const draft = validDraft()
+    expect(validateDraft(draft).input?.fifthWeekOff).toBeUndefined()
+    draft.fifthWeekOff = true
+    draft.fifthWeekMakeup = true
+    expect(validateDraft(draft).input?.fifthWeekOff).toEqual({ since: startOfMonth(today()), makeup: true })
+    draft.fifthWeekSince = '2026-12-01'
+    expect(validateDraft(draft).input?.fifthWeekOff).toEqual({ since: '2026-12-01', makeup: true })
   })
 })

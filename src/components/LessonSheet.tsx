@@ -3,7 +3,8 @@ import { useAcademies } from '../data/academies'
 import { useChildren } from '../data/children'
 import type { LessonView } from '../data/lessonPlan'
 import { useLessons } from '../data/lessons'
-import { describeDeadline, makeupDeadline, qualifiesForMakeup } from '../data/makeupRules'
+import { isFifthWeekOff } from '../data/academyRules'
+import { describeDeadline, makeupDeadline, qualifiesForMakeupOn } from '../data/makeupRules'
 import { useMakeups } from '../data/makeups'
 import type { LessonStatus } from '../data/types'
 import { formatDate, today } from '../utils/date'
@@ -48,9 +49,9 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
   const { recordLesson, clearLesson } = useLessons()
   const { makeups } = useMakeups()
   const recorded = view.record?.status
-  // 기록이 없는 지난 수업은 출석을 미리 골라 둡니다.
+  // 기록이 없는 지난 수업은 출석을, 5주차 휴강은 휴강을 미리 골라 둡니다.
   const [status, setStatus] = useState<EditableStatus | null>(
-    recorded && recorded !== 'makeup' ? recorded : view.assumed ? 'attended' : null,
+    recorded && recorded !== 'makeup' ? recorded : view.assumed ? 'attended' : view.autoCancelled ? 'cancelled' : null,
   )
   const [memo, setMemo] = useState(view.record?.memo ?? '')
   const [busy, setBusy] = useState(false)
@@ -62,7 +63,7 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
 
   // 저장하면 보강이 어떻게 되는지 미리 알려줍니다.
   const linkedMakeup = view.record ? makeups.find((makeup) => makeup.lessonId === view.record!.id) : undefined
-  const willQualify = status !== null && qualifiesForMakeup(academy.makeupRule, status)
+  const willQualify = status !== null && qualifiesForMakeupOn(academy, view.date, status)
   let makeupNote = ''
   if (willQualify && !linkedMakeup) {
     makeupNote = `저장하면 보강 항목이 생깁니다. (기한: ${describeDeadline(makeupDeadline(academy.makeupRule, view.date), today())})`
@@ -100,6 +101,9 @@ function LessonEditor({ view, onDone }: { view: LessonView; onDone(): void }) {
       <Segmented<EditableStatus> label="출석 상태" name="lesson-status" value={status} onChange={setStatus}
         options={STATUS_OPTIONS} />
       {view.assumed && <p className="muted">기록하지 않은 지난 수업은 출석으로 봅니다.</p>}
+      {isFifthWeekOff(academy, view.date) && (
+        <p className="muted">5주차 휴강일입니다. 실제로 수업했으면 출석으로 바꿔 저장하세요.</p>
+      )}
       {makeupNote && <p className="note">{makeupNote}</p>}
 
       <div className="field">

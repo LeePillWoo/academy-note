@@ -1,10 +1,16 @@
 import { addDays, addMonths, daysBetween, endOfMonth, formatDate, startOfMonth, weekdayOf, type DateStr, type TimeStr } from '../utils/date'
-import { describeSlots, periodAt } from './academyRules'
+import { describeSlots, isFifthWeekOff, periodAt } from './academyRules'
 import type { Academy, LessonStatus, Makeup, MakeupRule } from './types'
 
 /** 이 수업 상태가 학원 규칙상 보강 대상인지 */
 export function qualifiesForMakeup(rule: MakeupRule, status: LessonStatus): status is 'absent' | 'cancelled' {
   return (status === 'absent' && rule.forAbsence) || (status === 'cancelled' && rule.forCancellation)
+}
+
+/** 이날 이 상태가 보강 대상인지. 5주차 휴강일의 휴강은 '5주차 휴강도 보강'을 따릅니다. */
+export function qualifiesForMakeupOn(academy: Academy, date: DateStr, status: LessonStatus): status is 'absent' | 'cancelled' {
+  if (status === 'cancelled' && isFifthWeekOff(academy, date)) return academy.fifthWeekOff!.makeup
+  return qualifiesForMakeup(academy.makeupRule, status)
 }
 
 /** 보강 기한. undefined면 기한 없음 */

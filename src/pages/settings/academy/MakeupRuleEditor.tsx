@@ -4,6 +4,8 @@ import type { MakeupRule, MakeupWindow } from '../../../data/types'
 interface MakeupRuleEditorProps {
   value: MakeupRule
   onChange(value: MakeupRule): void
+  /** '5주차 휴강도 보강'을 켰는지. 켰으면 기간과 횟수를 정할 수 있게 둡니다. */
+  fifthWeekMakeup?: boolean
 }
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
@@ -16,9 +18,9 @@ const WINDOW_OPTIONS: { type: MakeupWindow['type']; label: string }[] = [
 ]
 
 /** 보강 규칙: 보강 대상, 기간, 횟수 제한, 가능 요일과 시간 */
-export default function MakeupRuleEditor({ value, onChange }: MakeupRuleEditorProps) {
+export default function MakeupRuleEditor({ value, onChange, fifthWeekMakeup = false }: MakeupRuleEditorProps) {
   const set = (patch: Partial<MakeupRule>) => onChange({ ...value, ...patch })
-  const enabled = value.forAbsence || value.forCancellation
+  const enabled = value.forAbsence || value.forCancellation || fifthWeekMakeup
 
   function setWindowType(type: MakeupWindow['type']) {
     set({ window: type === 'days' ? { type, days: value.window.type === 'days' ? value.window.days : 14 } : { type } })

@@ -10,7 +10,7 @@ import { useChildren } from '../../../data/children'
 import { nextUnusedColor } from '../../../data/colors'
 import { useSelectedChild } from '../../../data/SelectedChild'
 import { useGoBack } from '../../../hooks/useGoBack'
-import { today } from '../../../utils/date'
+import { dateParts, today, type DateStr } from '../../../utils/date'
 import { objectParticle } from '../../../utils/korean'
 import { draftFromAcademy, newAcademyDraft, validateDraft, type AcademyDraft } from './draft'
 import FeeEditor from './FeeEditor'
@@ -18,6 +18,12 @@ import MakeupRuleEditor from './MakeupRuleEditor'
 import PeriodList from './PeriodList'
 
 const LIST_PATH = '/settings/academies'
+
+/** 예: '2026년 12월' */
+function formatMonth(date: DateStr): string {
+  const { year, month } = dateParts(date)
+  return `${year}년 ${month}월`
+}
 
 /** 학원 추가(/settings/academies/new)와 수정(/settings/academies/:academyId) 화면 */
 export default function AcademyFormPage() {
@@ -216,6 +222,32 @@ function AcademyForm({ academyId }: { academyId?: string }) {
             )}
           />
           {errors.schedules && <p className="field-error">{errors.schedules}</p>}
+          <div className="field">
+            <label className="check-row">
+              <input type="checkbox" checked={draft.fifthWeekOff}
+                onChange={(event) => set({ fifthWeekOff: event.target.checked })} />
+              5주차는 휴강이에요
+            </label>
+            {draft.fifthWeekOff && (
+              <>
+                <p className="muted">
+                  한 달에 같은 요일이 5번 있으면 5번째 수업(29~31일, 주말 포함)을 자동으로 휴강으로 표시합니다.
+                  {draft.fifthWeekSince
+                    ? ` ${formatMonth(draft.fifthWeekSince)}부터 적용 중입니다.`
+                    : ' 이번 달부터 적용합니다.'}{' '}
+                  실제로 수업한 날은 달력에서 출석으로 바꾸세요.
+                </p>
+                <label className="check-row">
+                  <input type="checkbox" checked={draft.fifthWeekMakeup}
+                    onChange={(event) => set({ fifthWeekMakeup: event.target.checked })} />
+                  5주차 휴강도 보강
+                </label>
+                {draft.fifthWeekMakeup && (
+                  <p className="muted">보강 기한과 한 달 횟수는 아래 보강 규칙을 따릅니다. 그 달이 되면 보강 항목이 생깁니다.</p>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         <div className="card form-section">
@@ -248,7 +280,8 @@ function AcademyForm({ academyId }: { academyId?: string }) {
 
         <div className="card form-section">
           <h2 className="section-title">보강 규칙</h2>
-          <MakeupRuleEditor value={draft.makeupRule} onChange={(makeupRule) => set({ makeupRule })} />
+          <MakeupRuleEditor value={draft.makeupRule} onChange={(makeupRule) => set({ makeupRule })}
+            fifthWeekMakeup={draft.fifthWeekOff && draft.fifthWeekMakeup} />
           {errors.makeup && <p className="field-error">{errors.makeup}</p>}
         </div>
 

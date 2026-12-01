@@ -1,5 +1,5 @@
 import { addDays, weekdayOf, type DateStr, type TimeStr } from '../utils/date'
-import { periodAt } from './academyRules'
+import { isFifthWeekOff, periodAt } from './academyRules'
 import type { Academy, Lesson, LessonStatus } from './types'
 
 /** 학원 일정에서 계산한 수업 하나 */
@@ -34,10 +34,12 @@ export interface LessonView {
   /** 학원 일정에 있는 수업인지 (보강 출석 같은 추가 수업은 false) */
   planned: boolean
   record?: Lesson
-  /** 기록이 없으면 지난 수업은 출석, 오늘과 앞으로는 예정(planned) */
+  /** 기록이 없으면 지난 수업은 출석, 오늘과 앞으로는 예정(planned). 5주차 휴강일은 휴강 */
   status: LessonStatus | 'planned'
   /** 기록 없이 출석으로 본 지난 수업 */
   assumed: boolean
+  /** 기록 없이 5주차 휴강으로 본 수업 */
+  autoCancelled: boolean
 }
 
 /** 일정에 있는 수업은 학원+날짜로 찾고, 보강 출석은 기록마다 따로 봅니다. */
@@ -53,7 +55,7 @@ export function buildLessonViews(
   to: DateStr,
   todayStr: DateStr,
 ): LessonView[] {
-  const views = new Map<string, Omit<LessonView, 'status' | 'assumed'>>()
+  const views = new Map<string, Omit<LessonView, 'status' | 'assumed' | 'autoCancelled'>>()
   for (const academy of academies) {
     for (const lesson of plannedLessons(academy, from, to)) {
       const key = lessonKey(lesson.academyId, lesson.date)
@@ -79,10 +81,16 @@ export function buildLessonViews(
   }
 
   const academyOrder = new Map(academies.map((academy, index) => [academy.id, index]))
+  const academyById = new Map(academies.map((academy) => [academy.id, academy]))
   return [...views.values()]
-    .map((view) => {
-      const assumed = !view.record && view.date < todayStr
-      return { ...view, status: view.record?.status ?? (assumed ? 'attended' : 'planned'), assumed } as LessonView
+    .map((view): LessonView => {
+      if (view.record) return { ...view, status: view.record.status, assumed: false, autoCancelled: false }
+      const academy = academyById.get(view.academyId)
+      if (view.planned && academy && isFifthWeekOff(academy, view.date)) {
+        return { ...view, status: 'cancelled', assumed: false, autoCancelled: true }
+      }
+      const assumed = view.date < todayStr
+      return { ...view, status: assumed ? 'attended' : 'planned', assumed, autoCancelled: false }
     })
     .sort(
       (a, b) =>

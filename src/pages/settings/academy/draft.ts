@@ -2,7 +2,7 @@ import type { AcademyInput } from '../../../data/academies'
 import { defaultMakeupRule } from '../../../data/academyRules'
 import { newId } from '../../../data/id'
 import type { AbsenceCounting, Academy, FeePlan, FeePlanType, MakeupRule, Period, TimeSlot } from '../../../data/types'
-import { dateParts, isValidTime, today, type DateStr } from '../../../utils/date'
+import { dateParts, isValidTime, startOfMonth, today, type DateStr } from '../../../utils/date'
 import { formatNumber, parseAmount } from '../../../utils/money'
 
 /**
@@ -38,6 +38,12 @@ export interface AcademyDraft {
   /** 자동납부 (자동이체·자동결제). 납부일이 되면 자동으로 낸 것으로 표시 */
   autoPayment: boolean
   makeupRule: MakeupRule
+  /** 5주차 휴강 */
+  fifthWeekOff: boolean
+  /** 5주차 휴강도 보강 */
+  fifthWeekMakeup: boolean
+  /** 이미 켜 둔 학원의 적용 시작일. 새로 켜면 저장할 때 이번 달 1일로 정합니다. */
+  fifthWeekSince?: DateStr
 }
 
 export interface AcademyInfo {
@@ -87,6 +93,8 @@ export function newAcademyDraft(childId: string, color: string): AcademyDraft {
     fees: [{ id: newId(), startsOn: startedOn, value: defaultFeeDraft(startedOn) }],
     autoPayment: false,
     makeupRule: defaultMakeupRule(),
+    fifthWeekOff: false,
+    fifthWeekMakeup: false,
   }
 }
 
@@ -121,6 +129,9 @@ export function draftFromAcademy(academy: Academy): AcademyDraft {
     fees: academy.fees.map((period) => ({ ...period, value: feeDraftFromPlan(period.value, academy.startedOn) })),
     autoPayment: academy.autoPayment ?? false,
     makeupRule: academy.makeupRule,
+    fifthWeekOff: !!academy.fifthWeekOff,
+    fifthWeekMakeup: academy.fifthWeekOff?.makeup ?? false,
+    fifthWeekSince: academy.fifthWeekOff?.since,
   }
 }
 
@@ -208,6 +219,10 @@ export function validateDraft(draft: AcademyDraft): { errors: DraftErrors; input
       })),
       autoPayment: draft.autoPayment,
       makeupRule: draft.makeupRule,
+      // 켠 달부터 적용합니다. 이미 켜 둔 학원은 처음 켠 달을 그대로 둡니다.
+      fifthWeekOff: draft.fifthWeekOff
+        ? { since: draft.fifthWeekSince ?? startOfMonth(today()), makeup: draft.fifthWeekMakeup }
+        : undefined,
     },
   }
 }
