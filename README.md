@@ -4,6 +4,7 @@
 v1.1.0부터 자녀별 **주간 자기주도학습 체크**(예전 '학습체크' 앱)도 함께 들어 있습니다.
 서버 없이 폰에 저장하고, 백업 파일로 PC와 주고받습니다.
 
+- Claude 작업 규칙: [CLAUDE.md](CLAUDE.md) (폴더 구조, 빌드, 테스트 규칙, 공용 도구 위치)
 - 계획서: [docs/plan.md](docs/plan.md)
 - 개발 중 정한 것들: [docs/decisions.md](docs/decisions.md)
 - 학습체크 합치기: [docs/study-merge-plan.md](docs/study-merge-plan.md) (완료), 학습체크 시절 결정: [docs/study-decisions.md](docs/study-decisions.md)
@@ -27,7 +28,7 @@ v1.1.0부터 자녀별 **주간 자기주도학습 체크**(예전 '학습체크
    cp apk/academy-note-debug.apk apk/academy-note.apk
    gh release create v1.1.1 apk/academy-note.apk --target main --title "학원노트 v1.1.1" --notes "바뀐 점"
    ```
-4. 업데이트 설치는 **같은 서명 키**로 만든 APK만 됩니다. 디버그 키 백업은 `90_Tools/signing-backup/debug.keystore`에 있습니다.
+4. 업데이트 설치는 **같은 서명 키**로 만든 APK만 됩니다. 디버그 키 백업은 `C:\Work\AI_Agent\90_Tools\signing-backup\debug.keystore`에 있습니다.
 
 ## 현재 상태
 
@@ -98,7 +99,7 @@ npm install
 | `npm run build` | 배포용 파일을 `dist/` 폴더에 만듭니다. |
 | `npm run preview` | 만든 배포용 파일을 미리 봅니다. |
 | `npm test` | 계산 테스트. 날짜, 금액, 입력 검사 같은 계산이 맞는지 확인합니다. |
-| `npm run apk` | 디버그 APK를 만듭니다. (웹 빌드 → Capacitor 동기화 → Gradle) 결과는 `apk/academy-note-debug.apk` 입니다. JDK·SDK·Gradle은 `90_Tools/`에 있습니다. |
+| `npm run apk` | 디버그 APK를 만듭니다. (웹 빌드 → Capacitor 동기화 → Gradle) 결과는 `apk/academy-note-debug.apk` 입니다. JDK·SDK·Gradle은 `C:\Work\AI_Agent\90_Tools\`에 있습니다. |
 | `npm run test:e2e` | 화면 테스트. PC의 Edge로 휴대폰 세로·가로, PC 크기에서 기능을 자동으로 눌러 확인합니다. |
 
 - `npm run dev:phone`을 처음 실행하면 Windows 방화벽 창이 뜰 수 있습니다. **개인 네트워크**만 허용합니다.

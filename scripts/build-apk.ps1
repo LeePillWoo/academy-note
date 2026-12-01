@@ -1,6 +1,6 @@
 ﻿# 디버그 APK 만들기: 웹 빌드 → Capacitor 동기화 → Gradle → apk/ 폴더에 복사
 # 사용: npm run apk   (또는 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-apk.ps1)
-# 개발 도구는 모두 90_Tools 아래 영문 경로에 있습니다. (사용자 폴더에 한글이 있어서)
+# 개발 도구는 모두 C:\Work\AI_Agent\90_Tools 아래 영문 경로에 있습니다. (이 프로젝트 밖, 사용자 폴더에 한글이 있어서)
 $ErrorActionPreference = 'Stop'
 $tools = 'C:\Work\AI_Agent\90_Tools'
 $env:JAVA_HOME = "$tools\jdk-21"
